@@ -17,16 +17,30 @@ class Rulediff < Formula
 
   def install
     system "cargo", "install", *std_cargo_args
+    # The applications deliberately clear their Git subprocess environment.
+    # Homebrew's internal Git shim requires HOMEBREW_LIBRARY, so use the
+    # declared Git dependency's actual executable instead of that shim.
+    libexec.install bin/"rulediff"
+    (bin/"rulediff").write <<~SH
+      #!/bin/sh
+      export PATH="#{Formula["git"].opt_bin}:$PATH"
+      exec "#{libexec}/rulediff" "$@"
+    SH
+    chmod 0755, bin/"rulediff"
   end
 
   test do
     require "json"
-    system "git", "init", "-q"
+    git = Formula["git"].opt_bin/"git"
+    system git, "init", "-q", "--template=", "--object-format=sha1", "--ref-format=files"
     (testpath/"AGENTS.md").write "synthetic\n"
-    system "git", "add", "AGENTS.md"
-    system "git", "-c", "user.name=Homebrew", "-c", "user.email=brew@example.invalid",
+    system git, "add", "AGENTS.md"
+    system git, "-c", "user.name=Homebrew", "-c", "user.email=brew@example.invalid",
            "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"
     report = JSON.parse(shell_output("#{bin}/rulediff compare --repo #{testpath.realpath} --base HEAD --candidate HEAD --directory . --format json"))
     assert_equal 1, report.fetch("schema_version")
+    assert_equal true, report.fetch("complete")
+    assert_equal "AGENTS.md", report.fetch("candidate").fetch("rows").first.fetch("path")
+    assert_empty report.fetch("changes")
   end
 end
