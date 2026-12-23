@@ -1,0 +1,57 @@
+name: Homebrew installations
+
+on:
+  push:
+    branches: [main, initial-formulae]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify formula syntax and actual Homebrew installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(uname -s)" = Linux ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew --version
+          for formula in Formula/*.rb; do
+            ruby -c "$formula"
+          done
+          brew tap gamail767yo-a11y/tap "$GITHUB_WORKSPACE"
+          formulae=(compose-env-trace repeat-receipt git-disk-detective rulediff skill-pair-ledger)
+          if [ "$(uname -s)" = Linux ]; then
+            formulae+=(agent-preflight)
+          elif [ "$(uname -m)" = arm64 ]; then
+            formulae+=(render-receipt)
+          fi
+          status=0
+          for formula in "${formulae[@]}"; do
+            name="gamail767yo-a11y/tap/$formula"
+            echo "::group::$name"
+            if brew trust --formula "$name" && brew install "$name" && brew test "$name"; then
+              echo "PASS: $name"
+            else
+              echo "::error::FAIL: $name"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"
