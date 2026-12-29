@@ -3,6 +3,10 @@ name: Homebrew installations
 on:
   push:
     branches: [main, initial-formulae]
+  pull_request:
+    paths:
+      - 'Formula/**'
+      - '.github/workflows/ci.yml'
   workflow_dispatch:
 
 permissions:
