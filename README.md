@@ -15,7 +15,7 @@ If you already use Homebrew, install an individual formula by its fully qualifie
 | `git-disk-detective` | 0.2.0 | macOS / Linux (source) | [Git Disk Detective](https://github.com/gamail767yo-a11y/git-disk-detective) |
 | `rulediff` | 0.2.0 | macOS / Linux (source) | [RuleDiff](https://github.com/gamail767yo-a11y/rulediff) |
 | `skill-pair-ledger` | 0.2.1 | macOS / Linux (Python) | [Skill Pair Ledger](https://github.com/gamail767yo-a11y/skill-pair-ledger) |
-| `agent-preflight` | 0.2.0 | Linux only (source) | [Agent Preflight](https://github.com/gamail767yo-a11y/agent-preflight) |
+| `agent-preflight` | 0.2.1 | Linux only (source) | [Agent Preflight](https://github.com/gamail767yo-a11y/agent-preflight) |
 | `render-receipt` | 0.2.0 | Apple Silicon, macOS 13+ (published binary) | [RenderReceipt](https://github.com/gamail767yo-a11y/renderreceipt) |
 
 ```sh
